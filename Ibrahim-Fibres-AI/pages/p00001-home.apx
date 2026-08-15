@@ -1,0 +1,646 @@
+page 1 (
+    name: Ibrahim Fibres AI Dashboard
+    alias: HOME
+    title: Ibrahim Fibres AI
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @can-use-ai-assistant
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region business-overview (
+        name: Business Overview
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    'Total Customers' AS LABEL,
+                    TO_CHAR(COUNT(*)) AS VALUE
+                FROM CUSTOMERS
+                WHERE STATUS = 'ACTIVE'
+                
+                UNION ALL
+                
+                SELECT
+                    'Total Orders' AS LABEL,
+                    TO_CHAR(COUNT(*)) AS VALUE
+                FROM ORDERS
+                
+                UNION ALL
+                
+                SELECT
+                    'Total Order Value' AS LABEL,
+                    'Rs ' || TO_CHAR(
+                        NVL(SUM(TOTAL_AMOUNT), 0),
+                        '999G999G999'
+                    ) AS VALUE
+                FROM ORDERS
+                
+                UNION ALL
+                
+                SELECT
+                    'Total Produced' AS LABEL,
+                    TO_CHAR(NVL(SUM(QUANTITY_PRODUCED), 0)) AS VALUE
+                FROM PRODUCTION
+                
+                UNION ALL
+                
+                SELECT
+                    'Total Defective' AS LABEL,
+                    TO_CHAR(NVL(SUM(DEFECTIVE_QUANTITY), 0)) AS VALUE
+                FROM PRODUCTION
+                
+                UNION ALL
+                
+                SELECT
+                    'Average Efficiency' AS LABEL,
+                    TO_CHAR(
+                        ROUND(NVL(AVG(EFFICIENCY_PERCENT), 0), 2)
+                    ) || '%' AS VALUE
+                FROM PRODUCTION
+                
+                UNION ALL
+                
+                SELECT
+                    'Machine Downtime' AS LABEL,
+                    TO_CHAR(NVL(SUM(DOWNTIME_MINUTES), 0)) || ' min' AS VALUE
+                FROM PRODUCTION
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        title {
+            column: LABEL
+        }
+        subtitle {
+            column: VALUE
+        }
+    )
+
+    region ibrahim-fibres-ai (
+        name: Ibrahim Fibres AI
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/hero
+            templateOptions: #DEFAULT#
+        }
+        image {
+            fileUrl: #APP_FILES#icons/app-icon-512.png
+        }
+    )
+
+    region low-stock-products (
+        name: Low Stock Products
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    PRODUCT_CODE,
+                    PRODUCT_NAME,
+                    STOCK_QUANTITY,
+                    STOCK_STATUS
+                FROM V_PRODUCT_ANALYTICS
+                WHERE STOCK_STATUS = 'LOW_STOCK'
+                ORDER BY STOCK_QUANTITY ASC;
+                ```
+        }
+        layout {
+            sequence: 90
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column PRODUCT_CODE (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Product Code
+            }
+            layout {
+                sequence: 10
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column PRODUCT_NAME (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Product Name
+            }
+            layout {
+                sequence: 20
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column STOCK_QUANTITY (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Stock Quantity
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column STOCK_STATUS (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Stock Status
+            }
+            layout {
+                sequence: 40
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region machine-efficiency (
+        name: Machine Efficiency
+        type: chart
+        layout {
+            sequence: 110
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: New
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        MACHINE_NAME AS LABEL,
+                        ROUND(AVG_EFFICIENCY, 2) AS VALUE
+                    FROM V_MACHINE_ANALYTICS
+                    WHERE PRODUCTION_RECORDS > 0
+                    ORDER BY VALUE DESC;
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region new (
+        name: New
+        title: Business Overview
+        type: cards
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT 'Products' AS label,
+                       COUNT(*) AS value
+                FROM products
+                
+                UNION ALL
+                
+                SELECT 'Customers',
+                       COUNT(*)
+                FROM customers
+                
+                UNION ALL
+                
+                SELECT 'Orders',
+                       COUNT(*)
+                FROM orders
+                
+                UNION ALL
+                
+                SELECT 'Production Records',
+                       COUNT(*)
+                FROM production;
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/cards-container
+            templateOptions: [
+                #DEFAULT#
+                t-CardsRegion--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        title {
+            column: LABEL
+        }
+        subtitle {
+            column: VALUE
+        }
+    )
+
+    region order-status (
+        name: Order Status
+        type: chart
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    ORDER_STATUS AS STATUS,
+                    COUNT(*) AS TOTAL
+                FROM ORDERS
+                GROUP BY ORDER_STATUS
+                ORDER BY TOTAL DESC;
+                ```
+        }
+        layout {
+            sequence: 80
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: Results
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        ORDER_STATUS AS STATUS,
+                        COUNT(*) AS TOTAL
+                    FROM ORDERS
+                    GROUP BY ORDER_STATUS
+                    ORDER BY TOTAL DESC;
+                    ```
+            }
+            columnMapping {
+                label: STATUS
+                value: TOTAL
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region page-navigation (
+        name: Page Navigation
+        type: list
+        source {
+            list: @page-navigation
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--hideHeader js-addHiddenHeadingRoleDesc
+                t-Region--noUI
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            listTemplate: @/cards
+            templateOptions: [
+                #DEFAULT#
+                u-colors
+                t-Cards--featured t-Cards--block force-fa-lg
+                t-Cards--displayIcons
+                t-Cards--4cols
+                t-Cards--hideBody
+                t-Cards--animColorFill
+            ]
+        }
+    )
+
+    region product-stock-levels (
+        name: Product Stock Levels
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: Results
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        PRODUCT_NAME AS PRODUCT,
+                        STOCK_QUANTITY AS STOCK
+                    FROM V_PRODUCT_ANALYTICS
+                    ORDER BY STOCK_QUANTITY DESC;
+                    ```
+            }
+            columnMapping {
+                label: PRODUCT
+                value: STOCK
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region production-by-product (
+        name: Production by Product
+        type: chart
+        layout {
+            sequence: 100
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: New
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        PRODUCT_NAME AS LABEL,
+                        SUM(QUANTITY_PRODUCED) AS VALUE
+                    FROM V_PRODUCTION_ANALYTICS
+                    GROUP BY PRODUCT_NAME
+                    ORDER BY VALUE DESC;
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region production-efficiency (
+        name: Production Efficiency
+        type: chart
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: Results
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        PRODUCT_NAME AS PRODUCT,
+                        ROUND(AVG(EFFICIENCY_PERCENT), 2) AS EFFICIENCY
+                    FROM V_PRODUCTION_ANALYTICS
+                    GROUP BY PRODUCT_NAME
+                    ORDER BY EFFICIENCY DESC;
+                    ```
+            }
+            columnMapping {
+                label: PRODUCT
+                value: EFFICIENCY
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region top-customers-by-order-value (
+        name: Top Customers by Order Value
+        type: chart
+        layout {
+            sequence: 120
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: New
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        CUSTOMER_NAME AS LABEL,
+                        SUM(TOTAL_ORDER_VALUE) AS VALUE
+                    FROM V_CUSTOMER_ANALYTICS
+                    GROUP BY CUSTOMER_NAME
+                    ORDER BY VALUE DESC
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+)
+

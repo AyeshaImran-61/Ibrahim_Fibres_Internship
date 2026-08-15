@@ -1,0 +1,120 @@
+restDataSource openai-responses-api (
+    name: OpenAI Responses API
+    source {
+        type: http
+        remoteServer: @api-openai-com
+        urlPathPrefix: /v1/responses
+    }
+    authentication {
+        credentials: @OPENAI_API
+    }
+
+    operation OPENAI_POST (
+        name: OpenAI POST
+        label: OpenAI POST
+        operation {
+            urlPattern: .
+            httpMethod: post
+            databaseOperation: insert
+        }
+        requestBody {
+            template:
+                ```
+                {
+                  "model": "gpt-5-mini",
+                  "input": "Hello from Ibrahim Fibres AI"
+                }
+                ```
+            versionNumber: 1
+        }
+    )
+
+    operation delete (
+        label: DELETE - /:id
+        operation {
+            urlPattern: /:id
+            httpMethod: delete
+            databaseOperation: delete
+        }
+        requestBody {
+            versionNumber: 1
+        }
+    )
+
+    operation get (
+        label: GET
+        operation {
+            urlPattern: .
+            httpMethod: get
+            databaseOperation: fetchRows
+        }
+    )
+
+    operation put (
+        label: PUT - /:id
+        operation {
+            urlPattern: /:id
+            httpMethod: put
+            databaseOperation: update
+        }
+        requestBody {
+            versionNumber: 1
+        }
+    )
+
+    parameter OPENAI_POST (
+        name: Content-Type
+        operation: @OPENAI_POST
+        parameter {
+            type: httpHeader
+        }
+        value {
+            static: true
+            defaultValueType: staticValue
+            staticValue: application/json
+        }
+    )
+
+    dataProfile {
+        name: OpenAI Responses API
+        rowSelector: items
+    }
+
+    dataProfileColumn column-1-id (
+        columnName: COLUMN_1_ID
+        source {
+            sequence: 1
+            dataType: number
+        }
+        parsing {
+            pathExpression: id
+        }
+    )
+
+    dataProfileColumn column-2-name (
+        columnName: COLUMN_2_NAME
+        source {
+            sequence: 2
+            dataType: varchar2
+            maxLength: 2000
+        }
+        parsing {
+            pathExpression: name
+        }
+    )
+
+    dataProfileColumn column-3-hiredate (
+        columnName: COLUMN_3_HIREDATE
+        source {
+            sequence: 3
+            dataType: date
+        }
+        parsing {
+            pathExpression: hire-date
+            formatMask: YYYY-MM-DD"T"HH24:MI:SS
+            hasTimeZone: false
+        }
+    )
+
+)
+

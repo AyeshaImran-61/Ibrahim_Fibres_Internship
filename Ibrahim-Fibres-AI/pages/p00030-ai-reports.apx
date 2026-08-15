@@ -1,0 +1,259 @@
+page 30 (
+    name: AI Reports
+    alias: AI-REPORTS
+    title: AI Reports
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region business-reports (
+        name: new
+        title: Business Reports
+        type: staticContent
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region report-result (
+        name: Report Result
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="report-output">
+                    <pre id="report-output-text"></pre>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    pageItem P30_REPORT_RESULT (
+        type: displayOnly
+        label {
+            label: New
+            alignment: left
+        }
+        layout {
+            sequence: 10
+            region: @report-result
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    pageItem P30_REPORT_TYPE (
+        type: selectList
+        label {
+            label: Report Type
+            alignment: left
+        }
+        lov {
+            type: staticValues
+            staticValues: STATIC:Business Summary;BUSINESS,Sales Report;SALES,Production Report;PRODUCTION,Inventory Report;INVENTORY,Customer Report;CUSTOMERS
+        }
+        layout {
+            sequence: 10
+            region: @business-reports
+            slot: regionBody
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            height: 1
+        }
+    )
+
+    button generate-report (
+        buttonName: GENERATE_REPORT
+        label: Generate Report
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+    )
+
+    dynamicAction generate-report (
+        name: GENERATE_REPORT
+        execution {
+            sequence: 10
+        }
+        when {
+            event: click
+            selectionType: button
+            button: @generate-report
+        }
+
+        action native-execute-plsql-code (
+            action: executeServerSideCode
+            settings {
+                plsqlCode:
+                    ```plsql
+                    BEGIN
+                    
+                        IF :P30_REPORT_TYPE = 'BUSINESS' THEN
+                    
+                            :P30_REPORT_RESULT :=
+                                  '=== BUSINESS SUMMARY ===' || CHR(10)
+                                || 'Total Products: 5' || CHR(10)
+                                || 'Total Customers: 4' || CHR(10)
+                                || 'Total Orders: 4' || CHR(10)
+                                || 'Total Order Value: 4875000' || CHR(10)
+                                || 'Total Production: 15400' || CHR(10)
+                                || 'Total Defective Quantity: 425' || CHR(10)
+                                || 'Average Production Efficiency: 90.23%' || CHR(10)
+                                || 'Total Downtime: 222 minutes';
+                    
+                        ELSIF :P30_REPORT_TYPE = 'SALES' THEN
+                    
+                            :P30_REPORT_RESULT :=
+                                  '=== SALES REPORT ===' || CHR(10)
+                                || 'Total Orders: 4' || CHR(10)
+                                || 'Total Order Value: 4875000' || CHR(10)
+                                || 'Average Order Value: 1218750' || CHR(10)
+                                || 'Highest Order Value: 2100000';
+                    
+                        ELSIF :P30_REPORT_TYPE = 'PRODUCTION' THEN
+                    
+                            :P30_REPORT_RESULT :=
+                                  '=== PRODUCTION REPORT ===' || CHR(10)
+                                || 'Production Records: 4' || CHR(10)
+                                || 'Total Produced: 15400' || CHR(10)
+                                || 'Total Defective: 425' || CHR(10)
+                                || 'Average Efficiency: 90.23%' || CHR(10)
+                                || 'Total Downtime: 222 minutes';
+                    
+                        ELSIF :P30_REPORT_TYPE = 'INVENTORY' THEN
+                    
+                            :P30_REPORT_RESULT :=
+                                  '=== INVENTORY REPORT ===' || CHR(10)
+                                || 'Active Products: 5' || CHR(10)
+                                || 'Total Stock Quantity: 45300' || CHR(10)
+                                || 'Highest Stock: 18000' || CHR(10)
+                                || 'Lowest Stock: 100';
+                    
+                        ELSIF :P30_REPORT_TYPE = 'CUSTOMERS' THEN
+                    
+                            :P30_REPORT_RESULT :=
+                                  '=== CUSTOMER REPORT ===' || CHR(10)
+                                || 'Total Customers: 4' || CHR(10)
+                                || 'Active Customers: 4';
+                    
+                        ELSE
+                    
+                            :P30_REPORT_RESULT := 'Please select a report.';
+                    
+                        END IF;
+                    
+                    END;
+                    ```
+                itemsToSubmit: P30_REPORT_TYPE
+                itemsToReturn: P30_REPORT_RESULT
+            }
+            execution {
+                sequence: 30
+                fireOnInit: false
+            }
+        )
+
+        action native-javascript-code (
+            action: executeJsCode
+            settings {
+                jsCode:
+                    ```javascript-browser
+                    document.getElementById("report-output-text").textContent =
+                        $v("P30_REPORT_RESULT");
+                    ```
+            }
+            execution {
+                sequence: 40
+                fireOnInit: false
+            }
+        )
+
+        action native-refresh (
+            action: refresh
+            affectedElements {
+                selectionType: region
+                region: @report-result
+            }
+            execution {
+                sequence: 20
+                fireOnInit: false
+            }
+        )
+
+    )
+
+    process generate-ai-report (
+        name: Generate AI Report
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_result CLOB;
+                BEGIN
+                
+                    GENERATE_AI_REPORT(
+                        p_report_type => :P30_REPORT_TYPE,
+                        p_result      => l_result
+                    );
+                
+                    :P30_REPORT_RESULT := l_result;
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 28654667076797932410
+        }
+        serverSideCondition {
+            whenButtonPressed: @generate-report
+        }
+    )
+
+)
+

@@ -1,0 +1,59 @@
+app IBRAHIM-FIBRES-AI (
+    name: Ibrahim Fibres AI
+    logo {
+        type: text
+        text: Ibrahim Fibres AI
+    }
+    navigation {
+        homeUrl: {
+            page: 1
+        }
+        loginUrl: {
+            page: LOGIN
+        }
+    }
+    navigationMenu {
+        listTemplate: @/side-navigation-menu
+        templateOptions: [
+            #DEFAULT#
+            t-TreeNav--styleA
+            js-navCollapsed--hidden
+        ]
+        list: @navigation-menu
+    }
+    navigationBar {
+        list: @navigation-bar
+        listTemplate: @/navigation-bar
+        templateOptions: #DEFAULT#
+    }
+    userInterface {
+        currentTheme: @universal-theme
+        globalPage: 0
+        addBuiltWithApexToFooter: false
+    }
+    appFormatMasks {
+        date: DS
+        timestamp: DS
+        timestampTimeZone: DS
+    }
+    authentication {
+        scheme: @ibrahim-fibres-custom-authentication
+    }
+    sessionStateProtection {
+        checksumSalt: E50679AF7A1E8651880B2ED5A998E774BFF600B73D44B48BF33D7F59C214AF3D
+    }
+    reportPrinting {
+        type: useInstanceSettings
+    }
+    runtime {
+        allowFeedback: true
+    }
+
+    substitution APP_NAME (
+        value {
+            staticValue: Ibrahim Fibres AI
+        }
+    )
+
+)
+

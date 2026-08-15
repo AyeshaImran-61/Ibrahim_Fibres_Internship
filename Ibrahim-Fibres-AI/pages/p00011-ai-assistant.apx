@@ -1,0 +1,1718 @@
+page 11 (
+    name: AI Assistant
+    alias: AI-ASSISTANT
+    title: AI Assistant
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @can-use-ai-assistant
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region new (
+        name: New
+        type: plSqlDynamicContent
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                
+                    HTP.P('
+                <style>
+                
+                /* =========================================================
+                   IBRAHIM FIBRES AI CHATBOT
+                   ========================================================= */
+                
+                .ib-chat {
+                    width: 100%;
+                    max-width: 950px;
+                    margin: 20px auto;
+                    font-family: Arial, Helvetica, sans-serif;
+                }
+                
+                /* =========================================================
+                   CHAT HEADER
+                   ========================================================= */
+                
+                .ib-chat-header {
+                    display: flex;
+                    align-items: center;
+                    gap: 13px;
+                    padding: 18px 22px;
+                    margin-bottom: 12px;
+                    border-radius: 16px;
+                    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+                    color: #ffffff;
+                    box-shadow: 0 5px 18px rgba(37, 99, 235, 0.18);
+                }
+                
+                .ib-chat-header-icon {
+                    width: 46px;
+                    height: 46px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border-radius: 12px;
+                    background: rgba(255,255,255,0.16);
+                    font-size: 23px;
+                }
+                
+                .ib-chat-header-text {
+                    display: flex;
+                    flex-direction: column;
+                }
+                
+                .ib-chat-title {
+                    font-size: 19px;
+                    font-weight: 700;
+                    margin: 0;
+                }
+                
+                .ib-chat-subtitle {
+                    font-size: 12px;
+                    margin-top: 4px;
+                    opacity: 0.85;
+                }
+                
+                /* =========================================================
+                   CHAT MESSAGES
+                   ========================================================= */
+                
+                .chat-messages {
+                    height: 500px;
+                    overflow-y: auto;
+                    padding: 22px;
+                    border: 1px solid #d9dee7;
+                    border-radius: 16px;
+                    background: #f4f6f9;
+                    scroll-behavior: smooth;
+                }
+                
+                .chat-messages::-webkit-scrollbar {
+                    width: 8px;
+                }
+                
+                .chat-messages::-webkit-scrollbar-track {
+                    background: #eef1f5;
+                    border-radius: 10px;
+                }
+                
+                .chat-messages::-webkit-scrollbar-thumb {
+                    background: #c5ccd6;
+                    border-radius: 10px;
+                }
+                
+                /* =========================================================
+                   MESSAGE ROW
+                   ========================================================= */
+                
+                .chat-message {
+                    display: flex;
+                    margin-bottom: 18px;
+                    animation: chatFadeIn 0.2s ease-in-out;
+                }
+                
+                @keyframes chatFadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(5px);
+                    }
+                
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                
+                .user-message {
+                    justify-content: flex-end;
+                }
+                
+                .assistant-message {
+                    justify-content: flex-start;
+                }
+                
+                /* =========================================================
+                   MESSAGE BUBBLE
+                   ========================================================= */
+                
+                .message-bubble {
+                    max-width: 78%;
+                    padding: 14px 17px;
+                    border-radius: 17px;
+                    line-height: 1.6;
+                    font-size: 15px;
+                    word-wrap: break-word;
+                    overflow-wrap: break-word;
+                }
+                
+                .user-message .message-bubble {
+                    background: #2563eb;
+                    color: #ffffff;
+                    border-bottom-right-radius: 5px;
+                    box-shadow: 0 3px 10px rgba(37,99,235,0.16);
+                }
+                
+                .assistant-message .message-bubble {
+                    background: #ffffff;
+                    color: #20242a;
+                    border: 1px solid #e0e5ec;
+                    border-bottom-left-radius: 5px;
+                    box-shadow: 0 3px 10px rgba(15,23,42,0.05);
+                }
+                
+                /* =========================================================
+                   AI RESPONSE HTML
+                   ========================================================= */
+                
+                .ai-response h3 {
+                    margin: 0 0 12px 0;
+                    font-size: 18px;
+                    line-height: 1.3;
+                    color: #1e3a8a;
+                    font-weight: 700;
+                }
+                
+                .ai-response h4 {
+                    margin: 16px 0 8px 0;
+                    padding-bottom: 6px;
+                    border-bottom: 1px solid #edf0f4;
+                    font-size: 16px;
+                    color: #1f2937;
+                    font-weight: 700;
+                }
+                
+                .ai-response p {
+                    margin: 7px 0;
+                    line-height: 1.6;
+                }
+                
+                .ai-response strong {
+                    color: #111827;
+                    font-weight: 700;
+                }
+                
+                .ai-response ul,
+                .ai-response ol {
+                    margin: 9px 0 12px 20px;
+                    padding-left: 8px;
+                }
+                
+                .ai-response li {
+                    margin: 6px 0;
+                    line-height: 1.55;
+                }
+                
+                /* Product / information blocks */
+                
+                .ai-response > div {
+                    margin: 10px 0;
+                    padding: 13px 15px;
+                    background: #f8fafc;
+                    border: 1px solid #e4e8ee;
+                    border-radius: 11px;
+                }
+                
+                .ai-response > div h4 {
+                    margin-top: 0;
+                    color: #2563eb;
+                    border-bottom: none;
+                }
+                
+                /* =========================================================
+                   INPUT AREA
+                   ========================================================= */
+                
+                .chat-input-area {
+                    display: flex;
+                    gap: 10px;
+                    margin-top: 12px;
+                    align-items: flex-end;
+                }
+                
+                #chat-input {
+                    flex: 1;
+                    min-height: 52px;
+                    max-height: 150px;
+                    resize: vertical;
+                    padding: 14px 15px;
+                    border: 1px solid #cbd1da;
+                    border-radius: 13px;
+                    font-size: 15px;
+                    font-family: Arial, Helvetica, sans-serif;
+                    outline: none;
+                    box-sizing: border-box;
+                    background: #ffffff;
+                    transition: border-color 0.2s, box-shadow 0.2s;
+                }
+                
+                #chat-input:focus {
+                    border-color: #2563eb;
+                    box-shadow: 0 0 0 3px rgba(37,99,235,0.10);
+                }
+                
+                #chat-input::placeholder {
+                    color: #8b94a3;
+                }
+                
+                /* =========================================================
+                   SEND BUTTON
+                   ========================================================= */
+                
+                #send-message {
+                    min-width: 95px;
+                    height: 52px;
+                    padding: 0 20px;
+                    border: none;
+                    border-radius: 13px;
+                    background: #2563eb;
+                    color: #ffffff;
+                    font-size: 15px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: background 0.2s, transform 0.1s;
+                    box-shadow: 0 4px 12px rgba(37,99,235,0.18);
+                }
+                
+                #send-message:hover {
+                    background: #1d4ed8;
+                }
+                
+                #send-message:active {
+                    transform: translateY(1px);
+                }
+                
+                #send-message:disabled {
+                    opacity: 0.65;
+                    cursor: not-allowed;
+                }
+                
+                /* =========================================================
+                   THINKING INDICATOR
+                   ========================================================= */
+                
+                .chat-thinking {
+                    color: #6b7280;
+                    font-style: italic;
+                }
+                
+                .thinking-dots span {
+                    display: inline-block;
+                    animation: thinking 1.2s infinite;
+                }
+                
+                .thinking-dots span:nth-child(2) {
+                    animation-delay: 0.15s;
+                }
+                
+                .thinking-dots span:nth-child(3) {
+                    animation-delay: 0.30s;
+                }
+                
+                @keyframes thinking {
+                    0%, 60%, 100% {
+                        opacity: 0.25;
+                    }
+                
+                    30% {
+                        opacity: 1;
+                    }
+                }
+                
+                /* =========================================================
+                   MOBILE
+                   ========================================================= */
+                
+                @media (max-width: 700px) {
+                
+                    .ib-chat {
+                        margin: 10px auto;
+                    }
+                
+                    .chat-messages {
+                        height: 450px;
+                        padding: 14px;
+                    }
+                
+                    .message-bubble {
+                        max-width: 88%;
+                        font-size: 14px;
+                    }
+                
+                    .chat-input-area {
+                        flex-direction: column;
+                        align-items: stretch;
+                    }
+                
+                    #send-message {
+                        width: 100%;
+                    }
+                
+                }
+                
+                </style>
+                
+                
+                <div class="ib-chat">
+                
+                    <!-- =====================================================
+                         HEADER
+                         ===================================================== -->
+                
+                    <div class="ib-chat-header">
+                
+                     
+                
+                        <div class="ib-chat-header-text">
+                
+                            <div class="ib-chat-title">
+                                Ibrahim Fibres AI Assistant
+                            </div>
+                
+                            <div class="ib-chat-subtitle">
+                                Business Intelligence &amp; Company Information Assistant
+                            </div>
+                
+                        </div>
+                
+                    </div>
+                
+                
+                    <!-- =====================================================
+                         CHAT AREA
+                         ===================================================== -->
+                
+                    <div id="chat-messages" class="chat-messages">
+                
+                        <div class="chat-message assistant-message">
+                
+                            <div class="message-bubble">
+                
+                                <div class="ai-response">
+                
+                                    <h3>Welcome to Ibrahim Fibres AI</h3>
+                
+                                    <p>
+                                        Hello! I am the Ibrahim Fibres AI Business Assistant.
+                                    </p>
+                
+                                    <p>
+                                        I can help you with:
+                                    </p>
+                
+                                    <ul>
+                                        <li>Products and inventory</li>
+                                        <li>Stock and pricing information</li>
+                                        <li>Customers and customer details</li>
+                                        <li>Orders and order status</li>
+                                        <li>Production and efficiency</li>
+                                        <li>Machines and plants</li>
+                                    </ul>
+                
+                                    <p>
+                                        Ask me a question to get started.
+                                    </p>
+                
+                                </div>
+                
+                            </div>
+                
+                        </div>
+                
+                    </div>
+                
+                
+                    <!-- =====================================================
+                         INPUT
+                         ===================================================== -->
+                
+                    <div class="chat-input-area">
+                
+                        <textarea
+                            id="chat-input"
+                            placeholder="Ask about products, stock, orders, customers, production..."
+                            rows="2"></textarea>
+                
+                        <button
+                            type="button"
+                            id="send-message">
+                
+                            Send
+                
+                        </button>
+                
+                    </div>
+                
+                </div>
+                
+                
+                <script>
+                
+                (function() {
+                
+                    /* =====================================================
+                       ESCAPE USER INPUT
+                       ===================================================== */
+                
+                    function escapeHtml(text) {
+                
+                        var div = document.createElement("div");
+                
+                        div.textContent = text || "";
+                
+                        return div.innerHTML;
+                
+                    }
+                
+                
+                    /* =====================================================
+                       SANITIZE AI HTML RESPONSE
+                       -----------------------------------------------------
+                       Gemini is instructed to return limited HTML.
+                       This removes dangerous elements/attributes.
+                       ===================================================== */
+                
+                    function sanitizeAIHtml(html) {
+                
+                        if (!html) {
+                            return "";
+                        }
+                
+                        var container =
+                            document.createElement("div");
+                
+                        container.innerHTML = html;
+                
+                
+                        /* Remove dangerous elements */
+                
+                        var dangerous =
+                            container.querySelectorAll(
+                                "script,style,iframe,object,embed,form,link,meta"
+                            );
+                
+                
+                        dangerous.forEach(function(element) {
+                
+                            element.remove();
+                
+                        });
+                
+                
+                        /* Remove dangerous attributes */
+                
+                        var allElements =
+                            container.querySelectorAll("*");
+                
+                
+                        allElements.forEach(function(element) {
+                
+                            Array.from(element.attributes)
+                                .forEach(function(attribute) {
+                
+                                    var name =
+                                        attribute.name.toLowerCase();
+                
+                                    var value =
+                                        attribute.value.toLowerCase();
+                
+                
+                                    /* Remove event handlers */
+                
+                                    if (
+                                        name.indexOf("on") === 0
+                                    ) {
+                
+                                        element.removeAttribute(
+                                            attribute.name
+                                        );
+                
+                                    }
+                
+                
+                                    /* Remove javascript URLs */
+                
+                                    if (
+                                        (
+                                            name === "href" ||
+                                            name === "src"
+                                        )
+                                        &&
+                                        value.indexOf("javascript:") === 0
+                                    ) {
+                
+                                        element.removeAttribute(
+                                            attribute.name
+                                        );
+                
+                                    }
+                
+                                });
+                
+                        });
+                
+                
+                        return container.innerHTML;
+                
+                    }
+                
+                
+                    /* =====================================================
+                       FORMAT RESPONSE
+                       -----------------------------------------------------
+                       Supports:
+                       1. New HTML response from Gemini
+                       2. Old Markdown response as fallback
+                       ===================================================== */
+                
+                    function formatResponse(text) {
+                
+                        if (!text) {
+                            return "";
+                        }
+                
+                
+                        var response =
+                            String(text).trim();
+                
+                
+                        /*
+                         * If Gemini returned HTML,
+                         * render it directly.
+                         */
+                
+                        if (
+                            /<(div|h3|h4|p|ul|ol|li|strong|span|br)\b/i
+                                .test(response)
+                        ) {
+                
+                            return sanitizeAIHtml(response);
+                
+                        }
+                
+                
+                        /*
+                         * FALLBACK:
+                         * Convert old Markdown responses.
+                         */
+                
+                        var html =
+                            escapeHtml(response);
+                
+                
+                        /* Bold */
+                
+                        html =
+                            html.replace(
+                                /\*\*(.*?)\*\*/g,
+                                "<strong>$1</strong>"
+                            );
+                
+                
+                        /* Numbered list */
+                
+                        html =
+                            html.replace(
+                                /(^|\n)(\d+)\.\s+(.*?)(?=\n|$)/g,
+                                "$1<li>$3</li>"
+                            );
+                
+                
+                        /* Bullet list */
+                
+                        html =
+                            html.replace(
+                                /(^|\n)[\*\-]\s+(.*?)(?=\n|$)/g,
+                                "$1<li>$2</li>"
+                            );
+                
+                
+                        /* New lines */
+                
+                        html =
+                            html.replace(
+                                /\n/g,
+                                "<br>"
+                            );
+                
+                
+                        return html;
+                
+                    }
+                
+                
+                    /* =====================================================
+                       SCROLL CHAT TO BOTTOM
+                       ===================================================== */
+                
+                    function scrollChat() {
+                
+                        var chat =
+                            document.getElementById(
+                                "chat-messages"
+                            );
+                
+                
+                        if (chat) {
+                
+                            setTimeout(function() {
+                
+                                chat.scrollTop =
+                                    chat.scrollHeight;
+                
+                            }, 50);
+                
+                        }
+                
+                    }
+                
+                
+                    /* =====================================================
+                       SHOW MESSAGE
+                       ===================================================== */
+                
+                    function addUserMessage(message) {
+                
+                        var chat =
+                            document.getElementById(
+                                "chat-messages"
+                            );
+                
+                
+                        chat.insertAdjacentHTML(
+                            "beforeend",
+                
+                            "<div class=\"chat-message user-message\">" +
+                
+                                "<div class=\"message-bubble\">" +
+                
+                                    escapeHtml(message) +
+                
+                                "</div>" +
+                
+                            "</div>"
+                        );
+                
+                    }
+                
+                
+                    function addAssistantMessage(response) {
+                
+                        var chat =
+                            document.getElementById(
+                                "chat-messages"
+                            );
+                
+                
+                        chat.insertAdjacentHTML(
+                            "beforeend",
+                
+                            "<div class=\"chat-message assistant-message\">" +
+                
+                                "<div class=\"message-bubble\">" +
+                
+                                    "<div class=\"ai-response\">" +
+                
+                                        formatResponse(response) +
+                
+                                    "</div>" +
+                
+                                "</div>" +
+                
+                            "</div>"
+                        );
+                
+                    }
+                
+                
+                    /* =====================================================
+                       SEND MESSAGE
+                       ===================================================== */
+                
+                    function sendMessage() {
+                
+                        var input =
+                            document.getElementById(
+                                "chat-input"
+                            );
+                
+                
+                        var chat =
+                            document.getElementById(
+                                "chat-messages"
+                            );
+                
+                
+                        var button =
+                            document.getElementById(
+                                "send-message"
+                            );
+                
+                
+                        if (
+                            !input ||
+                            !chat ||
+                            !button
+                        ) {
+                
+                            console.error(
+                                "Ibrahim Fibres AI: Chat elements not found."
+                            );
+                
+                            return;
+                
+                        }
+                
+                
+                        var message =
+                            input.value.trim();
+                
+                
+                        if (!message) {
+                
+                            input.focus();
+                
+                            return;
+                
+                        }
+                
+                
+                        /* =================================================
+                           SHOW USER MESSAGE
+                           ================================================= */
+                
+                        addUserMessage(message);
+                
+                
+                        /* Clear input */
+                
+                        input.value = "";
+                
+                
+                        /* Disable button */
+                
+                        button.disabled = true;
+                
+                        button.textContent = "Thinking...";
+                
+                
+                        /* =================================================
+                           LOADING MESSAGE
+                           ================================================= */
+                
+                        var loadingId =
+                            "chat-loading-" + Date.now();
+                
+                
+                        chat.insertAdjacentHTML(
+                            "beforeend",
+                
+                            "<div id=\"" +
+                                loadingId +
+                                "\" class=\"chat-message assistant-message\">" +
+                
+                                "<div class=\"message-bubble chat-thinking\">" +
+                
+                                    "<span>Thinking</span>" +
+                
+                                    "<span class=\"thinking-dots\">" +
+                
+                                        "<span>.</span>" +
+                                        "<span>.</span>" +
+                                        "<span>.</span>" +
+                
+                                    "</span>" +
+                
+                                "</div>" +
+                
+                            "</div>"
+                        );
+                
+                
+                        scrollChat();
+                
+                
+                        /* =================================================
+                           APEX AJAX CALLBACK
+                           ================================================= */
+                
+                        apex.server.process(
+                            "CALL_GEMINI_AI",
+                
+                            {
+                
+                                /* Send question to PL/SQL */
+                
+                                x01: message
+                
+                            },
+                
+                            {
+                
+                                dataType: "json",
+                
+                
+                                /* =========================================
+                                   SUCCESS
+                                   ========================================= */
+                
+                                success: function(data) {
+                
+                                    /* Remove loading */
+                
+                                    var loading =
+                                        document.getElementById(
+                                            loadingId
+                                        );
+                
+                
+                                    if (loading) {
+                
+                                        loading.remove();
+                
+                                    }
+                
+                
+                                    /* =====================================
+                                       SUCCESSFUL AI RESPONSE
+                                       ===================================== */
+                
+                                    if (
+                                        data &&
+                                        data.success === true &&
+                                        data.response
+                                    ) {
+                
+                                        addAssistantMessage(
+                                            data.response
+                                        );
+                
+                                    }
+                
+                
+                                    /* =====================================
+                                       SERVER RETURNED ERROR
+                                       ===================================== */
+                
+                                    else {
+                
+                                        var errorMessage =
+                                            "Unable to generate a response.";
+                
+                
+                                        if (
+                                            data &&
+                                            data.message
+                                        ) {
+                
+                                            errorMessage =
+                                                data.message;
+                
+                                        }
+                
+                
+                                        addAssistantMessage(
+                                            errorMessage
+                                        );
+                
+                                    }
+                
+                
+                                    scrollChat();
+                
+                                },
+                
+                
+                                /* =========================================
+                                   AJAX ERROR
+                                   ========================================= */
+                
+                                error: function(
+                                    xhr,
+                                    status,
+                                    error
+                                ) {
+                
+                                    var loading =
+                                        document.getElementById(
+                                            loadingId
+                                        );
+                
+                
+                                    if (loading) {
+                
+                                        loading.remove();
+                
+                                    }
+                
+                
+                                    addAssistantMessage(
+                                        "Unable to connect to the AI service. Please try again."
+                                    );
+                
+                
+                                    console.error(
+                                        "IBRAHIM FIBRES AI AJAX ERROR:",
+                                        status,
+                                        error
+                                    );
+                
+                
+                                    console.error(
+                                        "SERVER RESPONSE:",
+                                        xhr.responseText
+                                    );
+                
+                
+                                    scrollChat();
+                
+                                },
+                
+                
+                                /* =========================================
+                                   REQUEST FINISHED
+                                   ========================================= */
+                
+                                complete: function() {
+                
+                                    button.disabled = false;
+                
+                                    button.textContent = "Send";
+                
+                                    input.focus();
+                
+                                }
+                
+                            }
+                
+                        );
+                
+                    }
+                
+                
+                    /* =====================================================
+                       SEND BUTTON
+                       ===================================================== */
+                
+                    document.addEventListener(
+                        "click",
+                        function(event) {
+                
+                            if (
+                                event.target &&
+                                event.target.id === "send-message"
+                            ) {
+                
+                                event.preventDefault();
+                
+                                sendMessage();
+                
+                            }
+                
+                        }
+                    );
+                
+                
+                    /* =====================================================
+                       ENTER TO SEND
+                       SHIFT + ENTER = NEW LINE
+                       ===================================================== */
+                
+                    document.addEventListener(
+                        "keydown",
+                        function(event) {
+                
+                            if (
+                                event.target &&
+                                event.target.id === "chat-input"
+                            ) {
+                
+                                if (
+                                    event.key === "Enter" &&
+                                    !event.shiftKey
+                                ) {
+                
+                                    event.preventDefault();
+                
+                                    sendMessage();
+                
+                                }
+                
+                            }
+                
+                        }
+                    );
+                
+                
+                })();
+                
+                </script>
+                ');
+                
+                END;
+                ```
+        }
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--removeHeader js-removeLandmark
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region new_1 (
+        name: AI assistant
+        title: Conversation
+        type: interactiveGrid
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    message_id,
+                    sender_type,
+                    message_text,
+                    model_name,
+                    created_at
+                FROM chat_messages
+                --WHERE session_id = :P11_SESSION_ID
+                ORDER BY message_id
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/interactive-report
+            templateOptions: [
+                #DEFAULT#
+                t-IRR-region--hideHeader js-addHiddenHeadingRoleDesc
+            ]
+        }
+        serverSideCondition {
+            type: never
+        }
+        toolbar {
+            controls: [
+                searchCol
+                searchField
+                actionsMenu
+                resetButton
+                saveButton
+            ]
+        }
+        download {
+            formats: [
+                csv
+                html
+                excel
+                pdf
+            ]
+        }
+        advanced {
+            savedReportMappingIdentifier: 27929975212277288946
+        }
+
+        savedReport primary (
+            visibility: primary
+            view {
+                default: grid
+            }
+            singleRowView {
+                displayedColumns: true
+            }
+
+            displayColumn (
+                column: @MESSAGE_ID
+                layout {
+                    sequence: 1
+                }
+            )
+
+            displayColumn (
+                column: @SENDER_TYPE
+                layout {
+                    sequence: 2
+                }
+            )
+
+            displayColumn (
+                column: @MESSAGE_TEXT
+                layout {
+                    sequence: 3
+                }
+            )
+
+            displayColumn (
+                column: @MODEL_NAME
+                layout {
+                    sequence: 4
+                }
+            )
+
+            displayColumn (
+                column: @CREATED_AT
+                layout {
+                    sequence: 5
+                }
+            )
+
+        )
+
+        column CREATED_AT (
+            type: datePicker
+            heading {
+                heading: Created At
+            }
+            layout {
+                sequence: 50
+            }
+            source {
+                databaseColumn: CREATED_AT
+                dataType: timestamp
+            }
+        )
+
+        column MESSAGE_ID (
+            type: numberField
+            heading {
+                heading: Message Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: MESSAGE_ID
+                dataType: number
+            }
+            columnFilter {
+                lovType: none
+            }
+        )
+
+        column MESSAGE_TEXT (
+            type: textarea
+            heading {
+                heading: Message Text
+            }
+            layout {
+                sequence: 30
+            }
+            validation {
+                valueRequired: true
+            }
+            source {
+                databaseColumn: MESSAGE_TEXT
+                dataType: clob
+            }
+            sessionState {
+                dataType: clob
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+                lovType: none
+            }
+        )
+
+        column MODEL_NAME (
+            type: textField
+            heading {
+                heading: Model Name
+            }
+            layout {
+                sequence: 40
+            }
+            validation {
+                maxLength: 100
+            }
+            source {
+                databaseColumn: MODEL_NAME
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        column SENDER_TYPE (
+            type: textField
+            heading {
+                heading: Sender Type
+            }
+            layout {
+                sequence: 20
+            }
+            validation {
+                valueRequired: true
+                maxLength: 20
+            }
+            source {
+                databaseColumn: SENDER_TYPE
+                dataType: varchar2
+            }
+            columnFilter {
+                performanceImpactingOperators: [
+                    contains
+                    startsWith
+                    caseInsensitive
+                    regexp
+                ]
+            }
+        )
+
+        page {
+            borderWidth: 0.5
+            borderColor: #666666
+        }
+        pageHeader {
+            pageHeaderText: Conversation
+        }
+    )
+
+    pageItem P11_MESSAGE (
+        type: textarea
+        label {
+            label: Ask Ibrahim Fibres AI
+            alignment: left
+        }
+        layout {
+            sequence: 40
+            slot: body
+            alignment: left
+        }
+        appearance {
+            template: @/optional-floating
+            templateOptions: #DEFAULT#
+            width: 30
+            height: 5
+            valuePlaceholder: Ask about products, orders, production or company information...
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    pageItem P11_SESSION_ID (
+        type: hidden
+        layout {
+            sequence: 30
+            slot: body
+        }
+        source {
+            type: staticValue
+            staticValue: 1
+        }
+    )
+
+    button new-chat (
+        buttonName: NEW_CHAT
+        label: + New Chat
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            warnOnUnsavedChanges: doNotCheck
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    button send-message (
+        buttonName: SEND_MESSAGE
+        label: "Send "
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            buttonTemplate: @/text
+            templateOptions: #DEFAULT#
+        }
+        behavior {
+            action: definedByDynamicAction
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process call-gemini-ai (
+        name: Call Gemini AI
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                DECLARE
+                    l_response      CLOB;
+                    l_ai_response   VARCHAR2(32767);
+                    l_context       CLOB := '';
+                    l_prompt        CLOB;
+                    l_question      VARCHAR2(32767);
+                    l_session_id    NUMBER;
+                    l_body_clob     CLOB;
+                BEGIN
+                    ----------------------------------------------------------------
+                    -- 1. GET SESSION ID
+                    ----------------------------------------------------------------
+                    l_session_id := NVL(TO_NUMBER(:P11_SESSION_ID), 1);
+                
+                    ----------------------------------------------------------------
+                    -- 2. CHECK MESSAGE
+                    ----------------------------------------------------------------
+                    l_question := LOWER(TRIM(:P11_MESSAGE));
+                    IF l_question IS NULL THEN
+                        RAISE_APPLICATION_ERROR(-20001, 'Please enter a message.');
+                    END IF;
+                
+                    ----------------------------------------------------------------
+                    -- 3. BASE AI CONTEXT
+                    ----------------------------------------------------------------
+                    l_context := 'You are the Ibrahim Fibres AI Business Assistant.' || CHR(10) ||
+                                 'Use ONLY the verified company information provided below.' || CHR(10) ||
+                                 'Do NOT invent information.' || CHR(10) ||
+                                 'If the requested information is not provided, clearly say that it is not available.' || CHR(10) || CHR(10);
+                
+                    ----------------------------------------------------------------
+                    -- 4. PRODUCTION QUESTIONS
+                    ----------------------------------------------------------------
+                    IF REGEXP_LIKE(l_question, 'production|produced|manufacturing|efficiency|efficient|defect|defective|downtime|output|shift') THEN
+                        l_context := l_context || '=== VERIFIED PRODUCTION DATA ===' || CHR(10);
+                        FOR r IN (
+                            SELECT production_id, production_date, shift, quantity_produced, defective_quantity, efficiency_percent, downtime_minutes 
+                            FROM production 
+                            ORDER BY production_date DESC
+                        ) LOOP
+                            l_context := l_context || 'Production ID: ' || TO_CHAR(r.production_id) || 
+                                         ' | Date: ' || TO_CHAR(r.production_date, 'DD-MON-YYYY') || 
+                                         ' | Shift: ' || NVL(r.shift, 'N/A') || 
+                                         ' | Produced: ' || NVL(TO_CHAR(r.quantity_produced), '0') || 
+                                         ' | Defective: ' || NVL(TO_CHAR(r.defective_quantity), '0') || 
+                                         ' | Efficiency: ' || NVL(TO_CHAR(r.efficiency_percent), 'N/A') || '% | Downtime: ' || NVL(TO_CHAR(r.downtime_minutes), '0') || ' minutes' || CHR(10);
+                        END LOOP;
+                
+                    ----------------------------------------------------------------
+                    -- 5. PRODUCT QUESTIONS
+                    ----------------------------------------------------------------
+                    ELSIF REGEXP_LIKE(l_question, 'product|products|stock|inventory|price|prices|yarn|fiber|category') THEN
+                        l_context := l_context || '=== VERIFIED PRODUCT DATA ===' || CHR(10);
+                        FOR r IN (
+                            SELECT p.product_code, p.product_name, p.description, p.unit_price, p.unit_of_measure, p.stock_quantity, p.status, c.category_name 
+                            FROM products p 
+                            LEFT JOIN product_categories c ON p.category_id = c.category_id 
+                            ORDER BY p.product_name
+                        ) LOOP
+                            l_context := l_context || 'Product: ' || NVL(r.product_name, 'N/A') || 
+                                         ' | Code: ' || NVL(r.product_code, 'N/A') || 
+                                         ' | Category: ' || NVL(r.category_name, 'N/A') || 
+                                         ' | Description: ' || NVL(r.description, 'N/A') || 
+                                         ' | Price: ' || NVL(TO_CHAR(r.unit_price), 'N/A') || ' ' || NVL(r.unit_of_measure, '') || 
+                                         ' | Stock: ' || NVL(TO_CHAR(r.stock_quantity), 'N/A') || 
+                                         ' | Status: ' || NVL(r.status, 'N/A') || CHR(10);
+                        END LOOP;
+                
+                    ----------------------------------------------------------------
+                    -- 6. GENERAL QUESTION
+                    ----------------------------------------------------------------
+                    ELSE
+                        l_context := l_context || 'No specific company database information was requested.' || CHR(10);
+                    END IF;
+                
+                    ----------------------------------------------------------------
+                    -- 7. BUILD GEMINI PROMPT & JSON BODY
+                    ----------------------------------------------------------------
+                    l_prompt := l_context || CHR(10) || '=== USER QUESTION ===' || CHR(10) || :P11_MESSAGE || CHR(10) || CHR(10) ||
+                                'Answer clearly and professionally.' || CHR(10) ||
+                                'Use ONLY the verified information supplied above.' || CHR(10) ||
+                                'Do NOT invent information.' || CHR(10) ||
+                                'Do NOT mention SQL, database tables, APIs, prompts, or internal routing.' || CHR(10) ||
+                                'For production questions, use the production numbers provided above.' || CHR(10) ||
+                                'For product questions, use the product information provided above.';
+                
+                    l_body_clob := json_object(
+                        'contents' VALUE json_array(
+                            json_object(
+                                'parts' VALUE json_array(
+                                    json_object('text' VALUE l_prompt)
+                                )
+                            )
+                        )
+                    );
+                
+                    ----------------------------------------------------------------
+                    -- 8. GEMINI API REQUEST
+                    ----------------------------------------------------------------
+                    apex_web_service.set_request_headers(
+                        p_name_01  => 'Content-Type', 
+                        p_value_01 => 'application/json', 
+                        p_reset    => TRUE
+                    );
+                
+                    l_response := apex_web_service.make_rest_request(
+                        p_url                   => 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent',
+                        p_http_method           => 'POST',
+                        p_body                  => l_body_clob,
+                        p_credential_static_id  => 'GEMINI_API'
+                    );
+                
+                    ----------------------------------------------------------------
+                    -- 9. READ GEMINI RESPONSE
+                    ----------------------------------------------------------------
+                    IF apex_web_service.g_status_code = 200 THEN
+                        l_ai_response := JSON_VALUE(l_response, '$.candidates[0].content.parts[0].text');
+                        IF l_ai_response IS NULL THEN
+                            l_ai_response := 'Gemini returned an empty response.';
+                        END IF;
+                    ELSE
+                        l_ai_response := 'Gemini API Error (Status ' || apex_web_service.g_status_code || '): ' || 
+                                         NVL(JSON_VALUE(l_response, '$.error.message'), 'Unknown API error.');
+                    END IF;
+                
+                    ----------------------------------------------------------------
+                    -- 10. SAVE AI RESPONSE & UPDATE SESSION
+                    ----------------------------------------------------------------
+                    INSERT INTO chat_messages (session_id, sender_type, message_text, model_name) 
+                    VALUES (l_session_id, 'ASSISTANT', l_ai_response, 'gemini-1.5-flash');
+                
+                    UPDATE chat_sessions 
+                    SET last_activity_at = SYSTIMESTAMP 
+                    WHERE session_id = l_session_id;
+                
+                    COMMIT;
+                END;
+                ```
+        }
+        execution {
+            sequence: 40
+            runProcess: oncePerSessionOrWhenReset
+        }
+        advanced {
+            executionMappingIdentifier: 27929972580279288919
+        }
+        serverSideCondition {
+            type: never
+        }
+    )
+
+    process chat-ai (
+        name: CALL_GEMINI_AI
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                -- DECLARE 
+                --     l_response CLOB;
+                --     l_question VARCHAR2(32767);
+                -- BEGIN 
+                --     -- Read from x01 parameter if provided via JS, otherwise fallback to page item :P11_MESSAGE
+                --     l_question := NVL(apex_application.g_x01, :P11_MESSAGE);
+                
+                --     CALL_GEMINI_AI(
+                --         p_user       => :APP_USER, 
+                --         p_session_id => NVL(TO_NUMBER(:P11_SESSION_ID), 1), 
+                --         p_question   => l_question, 
+                --         p_response   => l_response 
+                --     ); 
+                
+                --     apex_json.open_object; 
+                --     apex_json.write('success', TRUE); 
+                --     apex_json.write('response', l_response); 
+                --     apex_json.close_object; 
+                -- EXCEPTION 
+                --     WHEN OTHERS THEN 
+                --         apex_json.open_object; 
+                --         apex_json.write('success', FALSE); 
+                --         apex_json.write('message', 'CALL_GEMINI_AI ERROR: ' || SQLCODE || ' - ' || SQLERRM); 
+                --         apex_json.close_object; 
+                -- END;
+                
+                
+                
+                
+                
+                DECLARE
+                    l_response CLOB;
+                BEGIN
+                    apex_json.initialize_clob_output;
+                
+                    BEGIN
+                        CALL_GEMINI_AI(
+                            p_user       => :APP_USER,
+                            p_session_id => NVL(TO_NUMBER(:P11_SESSION_ID), 1),
+                            p_question   => NVL(apex_application.g_x01, :P11_MESSAGE),
+                            p_response   => l_response
+                        );
+                
+                        apex_json.open_object;
+                        apex_json.write('success', TRUE);
+                        apex_json.write(
+                            'response',
+                            NVL(l_response, 'NULL RESPONSE')
+                        );
+                        apex_json.close_object;
+                
+                    EXCEPTION
+                        WHEN OTHERS THEN
+                
+                            apex_json.open_object;
+                            apex_json.write('success', FALSE);
+                            apex_json.write(
+                                'message',
+                                'BACKEND ERROR: ' ||
+                                SQLCODE || ' - ' || SQLERRM
+                            );
+                            apex_json.close_object;
+                    END;
+                
+                    htp.p(apex_json.get_clob_output);
+                    apex_json.free_output;
+                
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+            point: ajaxCallback
+        }
+        advanced {
+            executionMappingIdentifier: 28305671555651817002
+        }
+    )
+
+    process initialize-chat-session (
+        name: Initialize Chat Session
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    INSERT INTO chat_sessions (
+                        session_token,
+                        user_identifier,
+                        session_title,
+                        status
+                    )
+                    VALUES (
+                        SYS_GUID(),
+                        NVL(:APP_USER, 'DEMO_USER'),
+                        'New Conversation',
+                        'ACTIVE'
+                    )
+                    RETURNING session_id INTO :P11_SESSION_ID;
+                END;
+                ```
+        }
+        execution {
+            sequence: 10
+        }
+        advanced {
+            executionMappingIdentifier: 27929972252804288916
+        }
+        serverSideCondition {
+            whenButtonPressed: @new-chat
+        }
+    )
+
+    process save-user-message (
+        name: Save User Message
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    INSERT INTO chat_messages (
+                        session_id,
+                        sender_type,
+                        message_text
+                    )
+                    VALUES (
+                        :P11_SESSION_ID,
+                        'USER',
+                        :P11_MESSAGE
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 20
+        }
+        advanced {
+            executionMappingIdentifier: 27929972347261288917
+        }
+        serverSideCondition {
+            whenButtonPressed: @send-message
+            type: never
+        }
+    )
+
+    process test-ai-response (
+        name: Test AI Response
+        type: executeCode
+        source {
+            plsqlCode:
+                ```plsql
+                BEGIN
+                    INSERT INTO chat_messages (
+                        session_id,
+                        sender_type,
+                        message_text,
+                        model_name
+                    )
+                    VALUES (
+                        :P11_SESSION_ID,
+                        'ASSISTANT',
+                        'This is a test response from the Ibrahim Fibres AI Assistant. OpenAI integration will be connected next.',
+                        'DEMO-MODEL'
+                    );
+                END;
+                ```
+        }
+        execution {
+            sequence: 30
+        }
+        advanced {
+            executionMappingIdentifier: 27929972408339288918
+        }
+        serverSideCondition {
+            whenButtonPressed: @send-message
+            type: never
+        }
+    )
+
+)
+

@@ -1,0 +1,577 @@
+page 3 (
+    name: Analytics
+    alias: ANALYTICS
+    title: Analytics
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @can-view-analytics
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region customer-analytics (
+        name: Customer Analytics
+        title: Customer Analytics
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    COUNT(*) AS total_customers,
+                    SUM(CASE
+                        WHEN status = 'ACTIVE' THEN 1
+                        ELSE 0
+                    END) AS active_customers
+                FROM customers;
+                ```
+        }
+        layout {
+            sequence: 40
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column ACTIVE_CUSTOMERS (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Active Customers
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_CUSTOMERS (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Total Customers
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+        )
+
+    )
+
+    region inventory-analytics (
+        name: Inventory Analytics
+        title: Inventory Analytics
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    COUNT(*) AS active_products,
+                    NVL(SUM(stock_quantity), 0) AS total_stock,
+                    NVL(MAX(stock_quantity), 0) AS highest_stock,
+                    NVL(MIN(stock_quantity), 0) AS lowest_stock
+                FROM products
+                WHERE NVL(status, 'ACTIVE') = 'ACTIVE';
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column ACTIVE_PRODUCTS (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Active Products
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+        )
+
+        column HIGHEST_STOCK (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Highest Stock
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+        )
+
+        column LOWEST_STOCK (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Lowest Stock
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_STOCK (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Total Stock
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+        )
+
+    )
+
+    region inventory-by-product (
+        name: Inventory by Product
+        title: Inventory by Product
+        type: chart
+        layout {
+            sequence: 70
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: New
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        product_name AS label,
+                        stock_quantity AS value
+                    FROM products
+                    ORDER BY stock_quantity DESC;
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region new (
+        name: Sales Analytics
+        title: Sales Analytics
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    COUNT(*) AS total_orders,
+                    NVL(SUM(total_amount), 0) AS total_sales,
+                    NVL(ROUND(AVG(total_amount), 2), 0) AS average_order_value,
+                    NVL(MAX(total_amount), 0) AS highest_order_value
+                FROM orders;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column AVERAGE_ORDER_VALUE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Average Order Value
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+        )
+
+        column HIGHEST_ORDER_VALUE (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Highest Order Value
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_ORDERS (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Total Orders
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_SALES (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Total Sales
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+        )
+
+    )
+
+    region production-analytics (
+        name: Production Analytics
+        title: Production Analytics
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    COUNT(*) AS production_records,
+                    NVL(SUM(quantity_produced), 0) AS total_produced,
+                    NVL(SUM(defective_quantity), 0) AS total_defective,
+                    NVL(ROUND(AVG(efficiency_percent), 2), 0) AS average_efficiency,
+                    NVL(SUM(downtime_minutes), 0) AS total_downtime
+                FROM production;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column AVERAGE_EFFICIENCY (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Average Efficiency
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+        )
+
+        column PRODUCTION_RECORDS (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Production Records
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_DEFECTIVE (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Total Defective
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_DOWNTIME (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Total Downtime
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_PRODUCED (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Total Produced
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+        )
+
+    )
+
+    region production-efficiency (
+        name: Production Efficiency
+        title: Production Efficiency
+        type: chart
+        layout {
+            sequence: 60
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series new (
+            name: New
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        product_id AS label,
+                        ROUND(AVG(efficiency_percent), 2) AS value
+                    FROM production
+                    GROUP BY product_id
+                    ORDER BY product_id;
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+    region sales-by-order (
+        name: Sales by Order
+        title: Sales by Order
+        type: chart
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    order_id AS label,
+                    total_amount AS value
+                FROM orders
+                ORDER BY order_id;
+                ```
+        }
+        layout {
+            sequence: 50
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        chartLayout {
+            height: 400
+        }
+
+        series results (
+            name: RESULTS
+            execution {
+                sequence: 10
+            }
+            source {
+                type: sqlQuery
+                sqlQuery:
+                    ```sql
+                    SELECT
+                        order_id AS label,
+                        total_amount AS value
+                    FROM orders
+                    ORDER BY order_id;
+                    ```
+            }
+            columnMapping {
+                label: LABEL
+                value: VALUE
+            }
+        )
+
+        axis x (
+            name: x
+        )
+
+        axis y (
+            name: y
+            value {
+                format: decimal
+                decimalPlaces: 0
+                formatScaling: none
+            }
+        )
+
+    )
+
+)
+

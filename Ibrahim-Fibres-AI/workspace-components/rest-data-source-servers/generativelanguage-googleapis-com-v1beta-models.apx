@@ -1,0 +1,10 @@
+restDataSourceServer generativelanguage-googleapis-com-v1beta-models (
+    name: generativelanguage-googleapis-com-v1beta-models
+    endpointUrl {
+        url: https://generativelanguage.googleapis.com/v1beta/models/
+    }
+    advanced {
+        httpsHostName: generativelanguage.googleapis.com
+    }
+)
+

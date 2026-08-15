@@ -1,0 +1,10 @@
+restDataSourceServer api-openai-com (
+    name: api-openai-com
+    endpointUrl {
+        url: https://api.openai.com/
+    }
+    advanced {
+        httpsHostName: api.openai.com
+    }
+)
+

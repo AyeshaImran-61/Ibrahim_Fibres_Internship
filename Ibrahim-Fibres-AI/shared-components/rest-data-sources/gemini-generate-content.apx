@@ -1,0 +1,124 @@
+restDataSource gemini-generate-content (
+    name: Gemini Generate Content
+    source {
+        type: http
+        remoteServer: @generativelanguage-googleapis-com-v1beta-models
+        urlPathPrefix: gemini-3.5-flash:generateContent
+    }
+    authentication {
+        credentials: @GEMINI_API
+    }
+
+    operation delete (
+        label: DELETE - /:id
+        operation {
+            urlPattern: /:id
+            httpMethod: delete
+            databaseOperation: delete
+        }
+        requestBody {
+            versionNumber: 1
+        }
+    )
+
+    operation get (
+        label: GET
+        operation {
+            urlPattern: .
+            httpMethod: get
+            databaseOperation: fetchRows
+        }
+    )
+
+    operation post (
+        name: Gemini POST
+        label: Gemini POST
+        operation {
+            urlPattern: .
+            httpMethod: post
+            databaseOperation: insert
+        }
+        requestBody {
+            template:
+                ```
+                {
+                  "contents": [
+                    {
+                      "parts": [
+                        {
+                          "text": "Reply with exactly: Ibrahim Fibres AI connection successful."
+                        }
+                      ]
+                    }
+                  ]
+                }
+                ```
+            versionNumber: 1
+        }
+    )
+
+    operation put (
+        label: PUT - /:id
+        operation {
+            urlPattern: /:id
+            httpMethod: put
+            databaseOperation: update
+        }
+        requestBody {
+            versionNumber: 1
+        }
+    )
+
+    parameter GEMINI_POST (
+        name: Content-Type
+        operation: @post
+        value {
+            static: true
+            defaultValueType: staticValue
+            staticValue: application/json
+        }
+    )
+
+    dataProfile {
+        name: Gemini Generate Content
+        rowSelector: items
+    }
+
+    dataProfileColumn column-1-id (
+        columnName: COLUMN_1_ID
+        source {
+            sequence: 1
+            dataType: number
+        }
+        parsing {
+            pathExpression: id
+        }
+    )
+
+    dataProfileColumn column-2-name (
+        columnName: COLUMN_2_NAME
+        source {
+            sequence: 2
+            dataType: varchar2
+            maxLength: 2000
+        }
+        parsing {
+            pathExpression: name
+        }
+    )
+
+    dataProfileColumn column-3-hiredate (
+        columnName: COLUMN_3_HIREDATE
+        source {
+            sequence: 3
+            dataType: date
+        }
+        parsing {
+            pathExpression: hire-date
+            formatMask: YYYY-MM-DD"T"HH24:MI:SS
+            hasTimeZone: false
+        }
+    )
+
+)
+

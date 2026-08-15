@@ -1,0 +1,346 @@
+page 8 (
+    name: Administration
+    alias: ADMINISTRATION
+    title: Administration
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @can-admin
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region ai-chat-activity (
+        name: AI Chat Activity
+        title: AI Chat Activity
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    session_id,
+                    COUNT(*) AS message_count,
+                    MAX(created_at) AS last_activity
+                FROM chat_messages
+                GROUP BY session_id
+                ORDER BY last_activity DESC;
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column LAST_ACTIVITY (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Last Activity
+            }
+            layout {
+                sequence: 30
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MESSAGE_COUNT (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Message Count
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column SESSION_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Session Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region recent-ai-messages (
+        name: Recent AI Messages
+        title: Recent AI Messages
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    session_id,
+                    sender_type,
+                    SUBSTR(message_text, 1, 150) AS message_preview,
+                    created_at
+                FROM chat_messages
+                ORDER BY created_at DESC
+                FETCH FIRST 20 ROWS ONLY;
+                ```
+        }
+        layout {
+            sequence: 30
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column CREATED_AT (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Created At
+            }
+            layout {
+                sequence: 40
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column MESSAGE_PREVIEW (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Message Preview
+            }
+            layout {
+                sequence: 30
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column SENDER_TYPE (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Sender Type
+            }
+            layout {
+                sequence: 20
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+        column SESSION_ID (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Session Id
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+            sorting {
+                sortable: false
+            }
+        )
+
+    )
+
+    region system-overview (
+        name: System Overview
+        title: System Overview
+        type: classicReport
+        source {
+            location: localDatabase
+            type: sqlQuery
+            sqlQuery:
+                ```sql
+                SELECT
+                    (SELECT COUNT(*) FROM products) AS total_products,
+                    (SELECT COUNT(*) FROM customers) AS total_customers,
+                    (SELECT COUNT(*) FROM orders) AS total_orders,
+                    (SELECT COUNT(*) FROM production) AS production_records,
+                    (SELECT COUNT(*) FROM chat_sessions) AS chat_sessions,
+                    (SELECT COUNT(*) FROM chat_messages) AS chat_messages
+                FROM dual;
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+        componentAppearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Report--altRowsDefault
+                t-Report--rowHighlight
+            ]
+        }
+
+        column CHAT_MESSAGES (
+            reportColumnQueryId: 6
+            derivedColumn: N
+            heading {
+                heading: Chat Messages
+                alignment: end
+            }
+            layout {
+                sequence: 60
+                columnAlignment: end
+            }
+        )
+
+        column CHAT_SESSIONS (
+            reportColumnQueryId: 5
+            derivedColumn: N
+            heading {
+                heading: Chat Sessions
+                alignment: end
+            }
+            layout {
+                sequence: 50
+                columnAlignment: end
+            }
+        )
+
+        column PRODUCTION_RECORDS (
+            reportColumnQueryId: 4
+            derivedColumn: N
+            heading {
+                heading: Production Records
+                alignment: end
+            }
+            layout {
+                sequence: 40
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_CUSTOMERS (
+            reportColumnQueryId: 2
+            derivedColumn: N
+            heading {
+                heading: Total Customers
+                alignment: end
+            }
+            layout {
+                sequence: 20
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_ORDERS (
+            reportColumnQueryId: 3
+            derivedColumn: N
+            heading {
+                heading: Total Orders
+                alignment: end
+            }
+            layout {
+                sequence: 30
+                columnAlignment: end
+            }
+        )
+
+        column TOTAL_PRODUCTS (
+            reportColumnQueryId: 1
+            derivedColumn: N
+            heading {
+                heading: Total Products
+                alignment: end
+            }
+            layout {
+                sequence: 10
+                columnAlignment: end
+            }
+        )
+
+    )
+
+)
+

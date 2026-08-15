@@ -1,0 +1,13 @@
+authentication ibrahim-fibres-custom-authentication (
+    name: Ibrahim Fibres Custom Authentication
+    type: custom
+    settings {
+        authFunctionName: AUTHENTICATE_USER
+    }
+)
+
+authentication oracle-apex-accounts (
+    name: Oracle APEX Accounts
+    type: oracleApexAccounts
+)
+

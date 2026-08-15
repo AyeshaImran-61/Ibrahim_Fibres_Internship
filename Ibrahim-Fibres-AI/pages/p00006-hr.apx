@@ -1,0 +1,104 @@
+page 6 (
+    name: HR
+    alias: HR
+    title: HR
+    appearance {
+        pageTemplate: @/standard
+        templateOptions: #DEFAULT#
+    }
+    navigation {
+        cursorFocus: doNotFocusCursor
+    }
+    security {
+        authorizationScheme: @can-view-hr
+        pageAccessProtection: argumentsMustHaveChecksum
+        formAutoComplete: false
+    }
+
+    region breadcrumb (
+        name: Breadcrumb
+        type: breadcrumb
+        source {
+            breadcrumb: @breadcrumb
+        }
+        layout {
+            sequence: 10
+            slot: breadcrumbBar
+        }
+        appearance {
+            template: @/title-bar
+            templateOptions: [
+                #DEFAULT#
+                t-BreadcrumbRegion--useBreadcrumbTitle
+            ]
+        }
+        componentAppearance {
+            breadcrumbTemplate: @/breadcrumb
+            templateOptions: #DEFAULT#
+        }
+    )
+
+    region hr-data-availability (
+        name: HR Data Availability
+        title: HR Data Availability
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="t-Alert t-Alert--info">
+                    <div class="t-Alert-wrap">
+                        <div class="t-Alert-content">
+                            No verified employee records are currently available.
+                        </div>
+                    </div>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 20
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+    region hr-information (
+        name: HR Information
+        title: HR Information
+        type: staticContent
+        source {
+            htmlCode:
+                ```html
+                <div class="hr-info">
+                    <h3>Human Resources Administration</h3>
+                    <p>
+                        HR employee data is not currently available in the verified
+                        Ibrahim Fibres business database.
+                    </p>
+                    <p>
+                        HR policies and employee information can be added when an
+                        approved HR data source is available.
+                    </p>
+                </div>
+                ```
+        }
+        layout {
+            sequence: 10
+            slot: body
+        }
+        appearance {
+            template: @/standard
+            templateOptions: [
+                #DEFAULT#
+                t-Region--scrollBody
+            ]
+        }
+    )
+
+)
+

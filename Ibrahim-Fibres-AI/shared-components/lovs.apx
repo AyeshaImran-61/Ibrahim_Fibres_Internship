@@ -1,0 +1,80 @@
+lov boolean (
+    name: BOOLEAN
+    source {
+        location: staticValues
+    }
+
+    entry false (
+        sequence: 2
+        display: No
+        return: FALSE
+    )
+
+    entry true (
+        sequence: 1
+        display: Yes
+        return: TRUE
+    )
+
+)
+
+lov customers-customer-code (
+    name: CUSTOMERS.CUSTOMER_CODE
+    source {
+        tableName: CUSTOMERS
+    }
+    columnMapping {
+        return: CUSTOMER_ID
+        display: CUSTOMER_CODE
+        defaultSort: CUSTOMER_CODE
+    }
+)
+
+lov machines-machine-code (
+    name: MACHINES.MACHINE_CODE
+    source {
+        tableName: MACHINES
+    }
+    columnMapping {
+        return: MACHINE_ID
+        display: MACHINE_CODE
+        defaultSort: MACHINE_CODE
+    }
+)
+
+lov plants-plant-code (
+    name: PLANTS.PLANT_CODE
+    source {
+        tableName: PLANTS
+    }
+    columnMapping {
+        return: PLANT_ID
+        display: PLANT_CODE
+        defaultSort: PLANT_CODE
+    }
+)
+
+lov product-categories-category-name (
+    name: PRODUCT_CATEGORIES.CATEGORY_NAME
+    source {
+        tableName: PRODUCT_CATEGORIES
+    }
+    columnMapping {
+        return: CATEGORY_ID
+        display: CATEGORY_NAME
+        defaultSort: CATEGORY_NAME
+    }
+)
+
+lov products-product-code (
+    name: PRODUCTS.PRODUCT_CODE
+    source {
+        tableName: PRODUCTS
+    }
+    columnMapping {
+        return: PRODUCT_ID
+        display: PRODUCT_CODE
+        defaultSort: PRODUCT_CODE
+    }
+)
+

@@ -1,0 +1,179 @@
+authorization administration-rights (
+    name: Administration Rights
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody: return true;
+    }
+    error {
+        errorMessage: Insufficient privileges, user is not an Administrator
+    }
+)
+
+authorization can-admin (
+    name: CAN_ADMIN
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'ADMIN_ACCESS'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-use-ai-assistant (
+    name: CAN_USE_AI_ASSISTANT
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'USE_AI_ASSISTANT'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-view-analytics (
+    name: CAN_VIEW_ANALYTICS
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_ANALYTICS'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-view-customers (
+    name: CAN_VIEW_CUSTOMERS
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_CUSTOMERS'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-view-hr (
+    name: CAN_VIEW_HR
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_HR'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-view-orders (
+    name: CAN_VIEW_ORDERS
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_ORDERS'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-view-production (
+    name: CAN_VIEW_PRODUCTION
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_PRODUCTION'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization can-view-products (
+    name: CAN_VIEW_PRODUCTS
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_PRODUCTS'
+                );
+            END;
+            ```
+    }
+    advanced {
+        evaluationType: always
+    }
+)
+
+authorization you-can-view-products (
+    name: you_CAN_VIEW_PRODUCTS
+    type: plSqlFunctionBody
+    settings {
+        plsqlFunctionBody:
+            ```plsql
+            BEGIN
+                RETURN has_permission(
+                    :APP_USER,
+                    'VIEW_PRODUCTS'
+                );
+            END;
+            ```
+    }
+)
+
