@@ -1,0 +1,42 @@
+[
+  {
+    "chunk_id": 1,
+    "document_id": 1,
+    "document_title": "Ibrahim Fibres Company Overview",
+    "chunk_text": "Ibrahim Fibres is a textile manufacturing organization used in this application as a demonstration business. The company data in this application is fictional demo data unless explicitly marked as verified. The organization operates manufacturing facilities and manages products, customers, orders and production activities.",
+    "verified_flag": "Y",
+    "status": "ACTIVE"
+  },
+  {
+    "chunk_id": 2,
+    "document_id": 21,
+    "document_title": "Product Information",
+    "chunk_text": "The demonstration product catalog includes Premium Polyester Yarn, Industrial Polyester Yarn, Polyester Staple Fiber and Blended Textile Material. Product descriptions, prices and stock levels are maintained in the Oracle database.",
+    "verified_flag": "Y",
+    "status": "ACTIVE"
+  },
+  {
+    "chunk_id": 3,
+    "document_id": 22,
+    "document_title": "Manufacturing Information",
+    "chunk_text": "The demonstration manufacturing system contains multiple production plants, machines and production shifts. Production records track quantity produced, defective quantity, efficiency percentage and machine downtime.",
+    "verified_flag": "Y",
+    "status": "ACTIVE"
+  },
+  {
+    "chunk_id": 4,
+    "document_id": 2,
+    "document_title": "Frequently Asked Questions",
+    "chunk_text": "Users can ask the AI assistant about products, orders, customers, manufacturing and general company information. Business questions involving current numerical data should be answered using the Oracle database rather than invented information.",
+    "verified_flag": "Y",
+    "status": "ACTIVE"
+  },
+  {
+    "chunk_id": 21,
+    "document_id": 41,
+    "document_title": "Ibrahim Fibres Official Company Information",
+    "chunk_text": "Official source: Ibrahim Fibres Limited / Ibrahim Group website. Source URL: https://igcpk.com/. This document represents verified company information obtained from the official Ibrahim Fibres website. Primary sections include company overview, About Ibrahim Fibres, polyester division, textile spinning division, power generation, vision, mission, core values, and company information.",
+    "verified_flag": "Y",
+    "status": "ACTIVE"
+  }
+]
